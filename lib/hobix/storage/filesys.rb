@@ -38,7 +38,7 @@ class IndexEntry < BaseContent
         yield self if block_given?
     end
 
-    yaml_type "!hobix.com,2004/storage/indexEntry"
+    yaml_type "tag:hobix.com,2004:storage/indexEntry"
 end
 
 module Storage
@@ -66,7 +66,7 @@ class FileSys < Hobix::BaseStorage
 
     # Determine if +id+ is a valid entry identifier, untaint if so.
     def check_id( id )
-        id.untaint if id.tainted? and id =~ /^[\w\/\\]+$/
+        id if id and id =~ /^[\w\/\\]+$/
     end
 
     # Build an entry's complete path based on its +id+.  Optionally, extension +ext+ can
@@ -90,7 +90,7 @@ class FileSys < Hobix::BaseStorage
         e.created ||= (@index.has_key?( id ) ? @index[id].created : now)
         path = entry_path( id )
 
-        unless create_category and File.exists? @basepath
+        unless create_category and File.exist? @basepath
             FileUtils.makedirs File.dirname( path )
         end
         
@@ -153,8 +153,9 @@ class FileSys < Hobix::BaseStorage
     # which may be stale.
     def load_index
         return false if @index
+        FileUtils.makedirs( @basepath ) unless File.exist?( @basepath )
         index_path = File.join( @basepath, 'index.hobix' )
-        index = if File.exists? index_path
+        index = if File.exist? index_path
                     YAML::load( File.open( index_path ) )
                 else
                     YAML::Omap::new
@@ -165,7 +166,7 @@ class FileSys < Hobix::BaseStorage
         modified = false
         index_fields = @weblog.index_class.properties.keys
         Find::find( @basepath ) do |path|
-            path.untaint
+            path
             if FileTest.directory? path
                 Find.prune if File.basename(path)[0] == ?.
             else
@@ -208,7 +209,9 @@ class FileSys < Hobix::BaseStorage
     def sort_index( modified )
         return unless @index
         index_path = File.join( @basepath, 'index.hobix' )
-        @index.sort! { |x,y| y[1].created <=> x[1].created }
+        sorted = @index.sort_by { |id, entry| entry.created || Time.at( 0 ) }.reverse
+        @index.clear
+        sorted.each { |id, entry| @index[id] = entry }
         if modified
             File.open( index_path, 'w' ) do |f|
               YAML::dump( @index, f )

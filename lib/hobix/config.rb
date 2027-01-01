@@ -15,6 +15,7 @@
 #++
 
 require 'yaml'
+require 'hobix/yaml_compat'
 
 module Hobix
 class Config

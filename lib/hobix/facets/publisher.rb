@@ -70,7 +70,7 @@ class Publisher < BaseFacet
             # Display publisher page
             erb_src = File.read( File.join( Hobix::SHARE_PATH, "publisher/index.erb" ) )
             app.content_type = 'text/html'
-            app.puts ::ERB.new( erb_src, nil, nil, "_hobixpublish" ).result( binding )
+            app.puts ::ERB.new( erb_src, eoutvar: "_hobixpublish"  ).result( binding )
             return true
         end
     end
@@ -219,7 +219,7 @@ class Publisher < BaseFacet
             </fieldset>
             </form>
         }
-        return ::ERB.new( form_erb, 0, "%<>", "_hobixpublishFORM" ).result( binding )
+        return ::ERB.new( form_erb, trim_mode: '%<>', eoutvar: '_hobixpublishFORM' ).result( binding )
     end
 
     def save_form( obj, app )

@@ -13,6 +13,7 @@
 #--
 # $Id$
 #++
+require 'hobix/yaml_compat'
 require 'hobix/config'
 require 'hobix/weblog'
 require 'rbconfig'
@@ -208,16 +209,16 @@ require 'rbconfig'
 
 module Hobix
     ## Version used to compare installations
-    VERSION = '0.6'
+    VERSION = '0.7.0'
     ## CVS information
     CVS_ID = "$Id$"
     CVS_REV = "$Revision$"[11..-3]
     ## Share directory contains external data files
     share_path = File.expand_path('../../share', __FILE__)
-    if File.exists? share_path
+    if File.exist? share_path
         SHARE_PATH = share_path
     else
-        SHARE_PATH = "#{ ::Config::CONFIG['datadir'] }/hobix/"
+        SHARE_PATH = "#{ ::RbConfig::CONFIG['datadir'] }/hobix/"
     end 
 
     ## Get a top-level constant from a string

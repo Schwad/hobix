@@ -39,9 +39,9 @@ class Quick < Hobix::BaseOutput
         @path = weblog.skel_path
         defaults.each do |k, v|
             k = k.gsub( /\W/, '_' )
-            k.untaint
+            k
             v = v.inspect
-            v.untaint
+            v
             if k =~ APPEND_TPL_RE
                 k = $1.strip
                 v = if $2 == ">>"
@@ -66,9 +66,10 @@ class Quick < Hobix::BaseOutput
     end
     def setup
         quick_conf = File.join( @hobix_path, 'hobix.out.quick' )
-        unless File.exists? quick_conf
+        unless File.exist? quick_conf
             quicksand = {}
             methods.each do |m|
+                m = m.to_s
                 if m =~ /^(.+)_erb$/
                     key = $1
                     qtmpl = method( m ).call
@@ -91,8 +92,8 @@ class Quick < Hobix::BaseOutput
         @bind = binding
         @relpath = File.dirname( file_name )
         vars.each do |k, v|
-            k.untaint
-            k_inspect = k.inspect.untaint
+            k
+            k_inspect = k.inspect
             eval( "#{ k } = vars[#{ k_inspect }]", @bind )
         end
         quick_file = File.read( file_name )
@@ -112,7 +113,7 @@ class Quick < Hobix::BaseOutput
             end
         end
         erb_src = make( 'page', quick_data, vars.has_key?( :entries ) )
-        erb_src.untaint
+        erb_src
         erb = ::ERB.new( erb_src )
         begin
             erb.result( @bind )

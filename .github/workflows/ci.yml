@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ['4.1.0', '4.0.10']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native libraries for the dbm gem
+        run: sudo apt-get update && sudo apt-get install -y libgdbm-compat-dev libgdbm-dev
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+      - name: Run tests
+        run: bundle exec rake test

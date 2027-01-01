@@ -191,10 +191,10 @@ def convert(bf, hf, author, date, opts)
 end
 
 def rec_mkdir(path)
-  if File.exists? path
+  if File.exist? path
     true
   else
-    unless File.exists? File.dirname(path)
+    unless File.exist? File.dirname(path)
       rec_mkdir File.dirname(path)
     end
     Dir.mkdir path
@@ -216,12 +216,12 @@ def run(broot, hroot, author, opts)
     hfn = File.join hroot,
                     bfn.gsub(/^#{broot}\//, "").gsub(/#{opts.blosxom_extension}$/,
                                                 opts.hobix_extension)
-    unless File.exists? File.dirname(hfn)
+    unless File.exist? File.dirname(hfn)
       puts "## creating #{File.dirname(hfn)}"
       rec_mkdir File.dirname(hfn)
     end
     
-    if File.exists?(hfn) && !opts.overwrite
+    if File.exist?(hfn) && !opts.overwrite
       puts "## File #{hfn} already exists; skipping"
       next
     end

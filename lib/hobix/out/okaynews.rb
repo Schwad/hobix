@@ -17,26 +17,28 @@ require 'hobix/base'
 
 module Hobix
 class Weblog
-    def to_okaynews( entries ) 
-        YAML::quick_emit( self.object_id ) do |out|
-            out.map( "!okay/news/^feed" ) do |map|
-                ['@title', '@tagline', '@link', '@period',
-                 '@created', '@issued', '@modified',
-                 '@authors', '@contributors'
-                ].each do |m|
-                    map.add( m[1..-1], instance_variable_get( m ) )
-                end
-                entries = entries.collect do |e|
-                    e = e.dup
-                    e.author = @authors[e.author]
-                    def e.to_yaml_type
-                        "!^entry"
-                    end
-                    e
-                end
-                map.add( 'entries', entries )
+    def to_okaynews( entries )
+        feed = {
+            'title' => @title,
+            'tagline' => @tagline,
+            'link' => @link,
+            'period' => @period,
+            'created' => @created,
+            'issued' => @issued,
+            'modified' => @modified,
+            'authors' => @authors,
+            'contributors' => @contributors,
+            'entries' => entries.collect do |e|
+                {
+                    'title' => e.title,
+                    'created' => e.created,
+                    'updated' => e.updated,
+                    'author' => @authors[e.author],
+                    'content' => ( e.content.respond_to?( :to_str ) ? e.content.to_str : e.content.to_s )
+                }
             end
-        end
+        }
+        YAML.dump( feed )
     end
 end
 module Out

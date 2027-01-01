@@ -120,7 +120,7 @@ class WebApp
       ARGV.options {|q|
         q.banner = "#{File.basename $0} [options] [/path_info] [?query_string]"
         q.def_option('-h', '--help', 'show this message') { puts q; exit(0) }
-        q.def_option('-o FILE', '--output=FILE', 'set output file') {|arg| opt_output = arg.untaint }
+        q.def_option('-o FILE', '--output=FILE', 'set output file') {|arg| opt_output = arg }
         q.def_option('--cern-meta', 'output header as CERN httpd metafile') { opt_cern_meta = true }
         q.def_option('--server-name=STRING', 'set server name') {|arg| opt_server_name = arg }
         q.def_option('--server-port=INTEGER', 'set server port number') {|arg| opt_server_port = arg.to_i }
