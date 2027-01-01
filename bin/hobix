@@ -1,4 +1,6 @@
-#! /Users/cnixon/lib/ruby-ree/bin/ruby
+#!/usr/bin/env ruby
+lib = File.expand_path('../lib', __dir__)
+$LOAD_PATH.unshift lib unless $LOAD_PATH.include?( lib )
 require 'hobix/commandline'
 require 'optparse'
 
@@ -11,6 +13,7 @@ def print_usage( cmdline )
     puts "Commands are"
     ['app', 'weblog', 'action'].each do |cmd_type|
         cmdline.methods.collect do |m|
+            m = m.to_s
             if m =~ /^(\w+)_(#{ cmd_type })$/
                 [$1, $&]
             end

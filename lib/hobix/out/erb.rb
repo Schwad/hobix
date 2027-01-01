@@ -29,8 +29,8 @@ class ERB < Hobix::BaseOutput
     def load( file_name, vars )
         @bind = binding
         vars.each do |k, v|
-            k.untaint
-            k_inspect = k.inspect.untaint
+            k
+            k_inspect = k.inspect
             eval( "#{ k } = vars[#{ k_inspect }]", @bind )
         end
         @relpath = File.dirname( file_name )
@@ -56,7 +56,7 @@ class ERB < Hobix::BaseOutput
             src = fp.read.gsub( /<\+\s*([\w\.\/\\\-]+)\s*\+>/ ) do
                 File.read( expand( $1 ) )
             end
-            ::ERB.new( src, nil, nil, "_hobixout#{ rand( 9999999 ) }" )
+            ::ERB.new( src, eoutvar: "_hobixout#{ rand( 9999999  ) }" )
         end
     end
 end

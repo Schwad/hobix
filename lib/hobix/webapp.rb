@@ -22,7 +22,7 @@ class Regexp
         re << s
       end
     }
-    Regexp.new(re, self.options, self.kcode)
+    Regexp.new(re, self.options)
   end
 end
 

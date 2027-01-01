@@ -17,6 +17,7 @@
 #++
 require 'hobix'
 require 'tempfile'
+require 'fileutils'
 
 module Hobix
 module CommandLine
@@ -28,12 +29,14 @@ module CommandLine
         [ENV['APPDATA'], File.join( ENV['APPDATA'] || "", 'Hobix' )]
     ].each do |home_top, home_dir|
         next unless home_top
-        if File.exists? home_top
-            File.makedirs( home_dir )
+        FileUtils.makedirs( home_top ) unless File.exist? home_top
+        if File.exist? home_top
+            FileUtils.makedirs( home_dir )
             HOME_DIR = home_dir
             break
         end
     end
+    HOME_DIR = File.expand_path( '~' ) unless defined?( HOME_DIR )
     RC = File.join( HOME_DIR, '.hobixrc' )
 
     def CommandLine.extended( o )
@@ -41,7 +44,7 @@ module CommandLine
       # When extended we should get all required plugin for the 
       # whole Hobix stuff
       #
-      return unless File.exists? RC
+      return unless File.exist? RC
 
       config = YAML::load( File.open( RC ) )
       
@@ -55,7 +58,7 @@ module CommandLine
       #
       if config['libs']
         config['libs'].each do |p|
-          if File.exists?( p ) && File.directory?( p )
+          if File.exist?( p ) && File.directory?( p )
             $LOAD_PATH << p
           else
             warn "#{p} not loaded. Either inexistant or not a directory"
@@ -66,7 +69,7 @@ module CommandLine
       #
       # And system wide path too
       #
-      if File.exists?( Hobix::SHARE_PATH )
+      if File.exist?( Hobix::SHARE_PATH )
         $LOAD_PATH << File.join(Hobix::SHARE_PATH,"lib")
       end
       
@@ -81,12 +84,12 @@ module CommandLine
       
     end
 
-    def gets;          $stdin.gets;          end
+    def gets;          $stdin.gets.to_s;     end
     def puts( *args ); $stdin.puts( *args ); end
 
     def login( config = nil )
         config ||= RC
-        @config = File.open( config ) { |f| YAML::load( f ) } if File.exists? RC
+        @config = File.open( config ) { |f| YAML::load( f ) } if File.exist? RC
         setup unless @config
         setup_personal unless @config['personal']
     end
@@ -107,7 +110,7 @@ module CommandLine
     def upgrade_app( config )
         require 'rbconfig'
         require 'open-uri'
-        c = ::Config::CONFIG.merge( config )
+        c = ::RbConfig::CONFIG.merge( config )
         eval(open("http://go.hobix.com/").read)
 
       
@@ -226,7 +229,7 @@ module CommandLine
             path = File.join( path, 'hobix.yaml' )
             puts "*** Path is a directory, using `#{ path }'."
         end
-        unless File.exists? path
+        unless File.exist? path
             puts "*** No file `#{ path }' found!  Aborting."
             return
         end
@@ -460,9 +463,12 @@ module CommandLine
         [['name', 'Your real name', true], 
          ['url', 'URL to your home page', false],
          ['email', 'Your e-mail address', false]].each do |k, txt, req|
-            print "#{ txt }: "
-            val = gets.strip
-            retry if req and val.empty?
+            val = ''
+            loop do
+                print "#{ txt }: "
+                val = gets.to_s.strip
+                break unless req and val.empty?
+            end
             @config['personal'][k] = val
         end
         save_config
@@ -522,18 +528,18 @@ module CommandLine
 
     def aorta( obj )
         if @config['use editor']
-            # I am quite displeased that Tempfile.open eats its blocks result,
-            # thereby necessitating this blecherous construct...
-            tempfile = nil
-            Tempfile.open("hobix.post") { |tempfile| tempfile << obj.to_yaml }
-  
+            tempfile = Tempfile.new("hobix.post")
+            tempfile << obj.to_yaml
+            tempfile.flush
+
             begin
                 created = File.mtime( tempfile.path )
                 system( "#{ ENV['EDITOR'] || 'vi' } #{ tempfile.path }" )
-                return nil unless File.exists?( tempfile.path )
+                return nil unless File.exist?( tempfile.path )
 
                 if created < File.mtime( tempfile.path )
-                    obj = YAML::load( tempfile.open )
+                    tempfile.rewind
+                    obj = YAML::load( tempfile.read )
                 else
                     puts "** Edit aborted"
                     obj = nil

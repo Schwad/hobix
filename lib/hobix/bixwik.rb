@@ -153,7 +153,7 @@ class WikiEdit < BaseFacet
 
             # Display publisher page
             app.content_type = 'text/html'
-            app.puts ::ERB.new( erb_src, nil, nil, "_bixwik" ).result( binding )
+            app.puts ::ERB.new( erb_src, eoutvar: "_bixwik"  ).result( binding )
             return true
         end
     end

@@ -19,7 +19,7 @@ require 'hobix/base'
 require 'hobix/entry'
 require 'hobix/linklist'
 require 'find'
-require 'ftools'
+require 'fileutils'
 require 'uri'
 require 'yaml'
 
@@ -324,7 +324,7 @@ class Weblog
         @hobix_yaml = hobix_yaml
         @path = File.dirname( hobix_yaml )
         @sections ||= {}
-        if File.exists?( lib_path )
+        if File.exist?( lib_path )
             $LOAD_PATH << lib_path
         end
         @plugins = []
@@ -334,7 +334,7 @@ class Weblog
                 req, opts = req.to_a.first
             end
             plugin_conf = File.join( @path, req.gsub( /\W+/, '.' ) )
-            if File.exists? plugin_conf
+            if File.exist? plugin_conf
                 puts "*** Loading #{ plugin_conf }"
                 plugin_conf = YAML::load_file plugin_conf
                 if opts
@@ -356,17 +356,16 @@ class Weblog
     def default_entry_class; "Hobix::Entry"; end
     def default_index_class; "Hobix::IndexEntry"; end
 
-    def entry_path; File.expand_path( @entry_path || default_entry_path, @path ).untaint; end
-    def skel_path; File.expand_path( @skel_path || default_skel_path, @path ).untaint; end
-    def output_path; File.expand_path( @output_path || default_output_path, @path ).untaint; end
-    def lib_path; File.expand_path( @lib_path || default_lib_path, @path ).untaint; end
-    def central_prefix; @central_prefix =~ /^[\w\.]+$/ ? @central_prefix.untaint : default_central_prefix; end
-    def central_ext; @central_ext =~ /^\w*$/ ? @central_ext.untaint : default_central_ext; end
+    def entry_path; File.expand_path( @entry_path || default_entry_path, @path ); end
+    def skel_path; File.expand_path( @skel_path || default_skel_path, @path ); end
+    def output_path; File.expand_path( @output_path || default_output_path, @path ); end
+    def lib_path; File.expand_path( @lib_path || default_lib_path, @path ); end
+    def central_prefix; @central_prefix =~ /^[\w\.]+$/ ? @central_prefix : default_central_prefix; end
+    def central_ext; @central_ext =~ /^\w*$/ ? @central_ext : default_central_ext; end
     def entry_class( tag = nil )
-        tag = @entry_class =~ /^[\w:]+$/ ? @entry_class.untaint : default_entry_class unless tag
+        tag = @entry_class =~ /^[\w:]+$/ ? @entry_class : default_entry_class unless tag
             
         found_class = nil
-        raise @@entry_classes.inspect
         if @@entry_classes
 
             found_class = @@entry_classes.find do |c|
@@ -381,7 +380,7 @@ class Weblog
         end
     end
     def index_class( tag = nil )
-        tag = @index_class =~ /^[\w:]+$/ ? @index_class.untaint : default_index_class unless tag
+        tag = @index_class =~ /^[\w:]+$/ ? @index_class : default_index_class unless tag
         begin
             Hobix.const_find( tag )
         rescue NameError => e
@@ -504,7 +503,7 @@ class Weblog
         path_watch = {}
         @output_entry_map = {}
         Find::find( skel_path ) do |path|
-            path.untaint
+            path
             if File.basename(path)[0] == ?.
                 Find.prune 
             elsif not FileTest.directory? path
@@ -597,7 +596,7 @@ class Weblog
 
                 ## If updating, skip any that are unchanged
                 next if how == :update and 
-                        File.exists?( full_out_path ) and
+                        File.exist?( full_out_path ) and
                         File.mtime( vars[:template] ) < File.mtime( full_out_path ) and
                         ( vars[:page].updated.nil? or 
                           vars[:page].updated < File.mtime( full_out_path ) )
@@ -628,7 +627,7 @@ class Weblog
                 full_out_path = File.join( output_path, vars[:page].link.split( '/' ) )
                 saved_umask = File.umask( 0002 ) rescue nil
                 begin
-                  File.makedirs( File.dirname( full_out_path ) )
+                  FileUtils.makedirs( File.dirname( full_out_path ) )
                   File.open( full_out_path, 'w' ) do |f| 
                       f << txt
                   end

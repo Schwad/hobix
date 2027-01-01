@@ -15,6 +15,7 @@
 #++
 require 'redcloth'
 require 'yaml'
+require 'hobix/yaml_compat'
 
 module YAML
     class Omap
@@ -35,9 +36,7 @@ class BasePlugin
     # +Hobix::Weblog+ class.)
     def BasePlugin.start( req, opts, weblog )
         @@required_from = req = req.dup
-        if req.tainted?
-            req.untaint if req =~ /^[\w\/\\]+$/
-        end
+        # Original Hobix untainted plugin paths here; taint checks are gone in modern Ruby.
         require( req )
         @@required_from = nil
 
@@ -178,7 +177,7 @@ class BaseFacet < BasePlugin
                 name, pass = Base64::decode64( auth.strip ).split ':', 2
                 authorized = weblog.authorize name, pass
             when 'digest'
-                require 'md5'
+                require 'digest/md5'
                 opts = {}
                 auth.gsub( /(\w+)="(.*?)"/ ) { opts[$1] = $2 }
                 app.puts opts.inspect
@@ -256,7 +255,7 @@ module BaseProperties
         # Property sections
         def _! name, opts = {}
             @__sects ||= YAML::Omap[]
-            opts[:__sect] = @__props.last[0] rescue nil
+            opts[:__sect] = @__props.to_a.last[0] rescue nil
             @__sects[name] = opts
         end
     end
@@ -281,6 +280,27 @@ module BaseProperties
         end.
         collect do |prop, req|
             prop
+        end
+    end
+    # Psych no longer consults to_yaml_properties / to_yaml_type.
+    def encode_with( coder )
+        if respond_to?( :to_yaml_type )
+            type = to_yaml_type.to_s
+            if type =~ /^!([^\/]+)\/(.+)$/
+                coder.tag = "tag:#$1:#$2"
+            else
+                coder.tag = type
+            end
+        end
+        to_yaml_properties.each do |prop|
+            name = prop.to_s.sub( /^@/, '' )
+            coder[name] = instance_variable_get( prop )
+        end
+    end
+    def init_with( coder )
+        map = coder.respond_to?( :map ) ? coder.map : coder
+        map.each do |k, v|
+            instance_variable_set( "@#{ k.to_s.sub( /^@/, '' ) }", v )
         end
     end
     def self.append_features klass
@@ -404,6 +424,44 @@ class BaseContent
             end
         end
         to_yaml_orig( opts )
+    end
+    def encode_with( coder )
+        if respond_to?( :to_yaml_type )
+            type = to_yaml_type.to_s
+            if type =~ /^!([^\/]+)\/(.+)$/
+                coder.tag = "tag:#$1:#$2"
+            else
+                coder.tag = type
+            end
+        end
+        props = respond_to?( :to_yaml_properties ) ? to_yaml_properties : instance_variables
+        props.each do |prop|
+            name = prop.to_s.sub( /^@/, '' )
+            value = instance_variable_get( "@#{ name }" )
+            if self.class.text_processor_fields.include?( name ) and value.respond_to?( :to_str )
+                value = value.to_str
+            end
+            coder[name] = value
+        end
+    end
+    def init_with( coder )
+        map = coder.respond_to?( :map ) ? coder.map : coder
+        map.each do |k, v|
+            instance_variable_set( "@#{ k.to_s.sub( /^@/, '' ) }", v )
+        end
+        self.class.text_processor_fields.each do |f|
+            raw = instance_variable_get( "@#{ f }" )
+            next if raw.nil?
+            if raw.respond_to?( :value )
+                str = raw.value
+                def str.to_html
+                    self
+                end
+                instance_variable_set( "@#{ f }", str )
+            elsif raw.respond_to?( :to_str ) and not raw.is_a?( self.class.text_processor )
+                instance_variable_set( "@#{ f }", self.class.text_processor.new( raw.to_str ) )
+            end
+        end
     end
 
     # Load the weblog entry from a file.
