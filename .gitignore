@@ -1,2 +1,8 @@
 *.swp
 pkg
+.bundle
+vendor
+vendor/bundle
+*.gem
+.ruby-gemset
+

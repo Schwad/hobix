@@ -1,0 +1,75 @@
+PATH
+  remote: .
+  specs:
+    hobix (0.7.0)
+      RedCloth (>= 4.3)
+      base64 (>= 0.1)
+      cgi (>= 0.3)
+      dbm (>= 1.1)
+      drb (>= 2.0)
+      erb (>= 4.0)
+      net-ftp (>= 0.2)
+      rexml (>= 3.2)
+      webrick (>= 1.8)
+      xmlrpc (>= 0.3)
+
+GEM
+  remote: https://rubygems.org/
+  specs:
+    RedCloth (4.4.0)
+    base64 (0.3.0)
+    cgi (0.5.2)
+    date (3.7.1)
+    dbm (1.1.0)
+    drb (2.3.2)
+    erb (6.1.0)
+    minitest (6.1.0)
+      drb (~> 2.0)
+      prism (>= 1.5, < 3)
+    net-ftp (0.3.9)
+      net-protocol
+      time
+    net-protocol (0.4.0)
+      timeout
+    prism (2.3.0)
+    rake (13.4.2)
+    rexml (3.5.3)
+    time (0.5.0)
+      date
+    timeout (0.6.1)
+    webrick (1.9.2)
+    xmlrpc (0.3.6)
+      rexml
+      webrick
+
+PLATFORMS
+  ruby
+  x86_64-linux
+
+DEPENDENCIES
+  hobix!
+  minitest (>= 5.0)
+  rake (>= 13.0)
+
+CHECKSUMS
+  RedCloth (4.4.0) sha256=7d193873546f7a44113749c14976d5b141a2e6aac2466d20aad5746744f4ea17
+  base64 (0.3.0) sha256=27337aeabad6ffae05c265c450490628ef3ebd4b67be58257393227588f5a97b
+  cgi (0.5.2) sha256=61ca30298171190fd4fa0d8018e57ada456eae9b7a2b78526debf7f0a0e6f8bb
+  date (3.7.1) sha256=43ee12d968755d823e88b146f226e4d82895988d213aeb3bba7b2583b5e9ded7
+  dbm (1.1.0) sha256=3bbc86d4bd84f464de4c9bcf2c3b897001239c2368e980fe0b797c175ee107fc
+  drb (2.3.2) sha256=14c535ddc25c0a3eebace5b61d30697bd55762d6accf53fa95bca18109e318ef
+  erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
+  hobix (0.7.0)
+  minitest (6.1.0) sha256=ff373595aa8888631e8a5463986a76b3845346ae6d7fa46e139c1633d418076e
+  net-ftp (0.3.9) sha256=307817ccf7f428f79d083f7e36dbb46a9d1d375e0d23027824de1866f0b13b65
+  net-protocol (0.4.0) sha256=f9f90c8c6f64794a45160bf422177a336db12809de3beeeaa26b88fcd2e8c853
+  prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
+  rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
+  rexml (3.5.3) sha256=ba00c7031849b0b8a9f5d950da713c806fef2aee7e74e8f44f1320d9b261d510
+  time (0.5.0) sha256=abea008a7c3e8d2727f95f6fab334b7862004c514fbb4b3315285910e8d1650f
+  timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
+  webrick (1.9.2) sha256=beb4a15fc474defed24a3bda4ffd88a490d517c9e4e6118c3edce59e45864131
+  xmlrpc (0.3.6) sha256=123ff39f15c946219738b69c00c0b71d398c7b286325907aee39ee1ffae171b6
+
+BUNDLED WITH
+  4.1.4
